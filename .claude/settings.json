@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__claude-in-chrome",
+      "mcp__computer-use",
+      "mcp__Claude_Browser",
+      "mcp__remote-devices__Claude_Browser__*",
+      "mcp__remote-devices__computer_*"
+    ]
+  },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [{ "type": "command", "command": "node scripts/browser/cleanup.mjs --orphans" }]
+      }
+    ]
+  }
+}

@@ -14,6 +14,8 @@
     "lint": "eslint --cache . --fix",
     "prettier:check": "prettier --check \"src/**/*.{ts,tsx,js,json}\"",
     "prettier": "prettier --write \"src/**/*.{ts,tsx,js,json}\"",
+    "browser:shot": "node scripts/browser/shot.mjs",
+    "browser:cleanup": "node scripts/browser/cleanup.mjs",
     "prepare": "husky",
     "pre-commit": "lint-staged"
   },
