@@ -14,6 +14,8 @@ pnpm lint:check      # ESLint, no fixes
 pnpm prettier:check  # Prettier check on src
 pnpm knip            # unused files, exports, dependencies
 pnpm lint            # ESLint --fix
+pnpm browser:shot <url>  # headless screenshot; see scripts/browser/README.md
+pnpm browser:cleanup     # end leftover headless browsers
 pnpm prettier        # Prettier --write on src
 ```
 
@@ -32,6 +34,7 @@ Claude Code loads these automatically when it reads matching files. Codex does n
 | Adding or moving modules, layers, aliases, barrels, providers, state     | [architecture.md](docs/agents/rules/architecture.md) |
 | TypeScript, ESLint or Prettier rules, naming                             | [code-style.md](docs/agents/rules/code-style.md)     |
 | Scripts, dependencies, hooks, `pnpm-workspace.yaml`, these docs          | [workflow.md](docs/agents/rules/workflow.md)         |
+| A dev server, a headless browser or a worktree                           | [local-processes.md](docs/agents/rules/local-processes.md) |
 
 Wiring and map of all agent docs: [docs/agents/README.md](docs/agents/README.md).
 

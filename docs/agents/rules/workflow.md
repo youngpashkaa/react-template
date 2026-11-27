@@ -25,6 +25,7 @@ paths:
 - `pnpm lint:check` lints the whole repo, not just `src`. `pnpm prettier:check` covers `src/**/*.{ts,tsx,js,json}` only; `src/app/styles/index.css` is ignored.
 - Do not report a check as passed unless you ran it. Name anything you did not verify.
 - The dev server uses HTTPS with a self-signed certificate. Run `pnpm dev` only when the task needs a browser.
+- Dev servers, headless browsers and worktrees you start are yours to stop, and the owner's are not yours to touch: [local-processes.md](local-processes.md). Check that nothing is left before you finish.
 
 ## Hooks
 

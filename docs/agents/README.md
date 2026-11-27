@@ -15,6 +15,7 @@ docs/agents/
     styling.md                  Tailwind v4, fluid rem, tokens
     code-style.md               TypeScript, ESLint, Prettier
     workflow.md                 commands, checks, hooks, doc maintenance
+    local-processes.md          dev servers, headless browsers, worktrees: start, stop, clean up
   domain.md                     skills config: domain docs
   issue-tracker.md              skills config: local issue tracker
   triage-labels.md              skills config: triage labels
@@ -33,6 +34,7 @@ docs/agents/
 | `rules/styling.md`      | Fluid rem, breakpoints, tokens, class rules, v3 pitfalls   |
 | `rules/code-style.md`   | Compiler, lint and format settings                         |
 | `rules/workflow.md`     | Choosing checks, hooks, dependencies, maintaining the docs |
+| `rules/local-processes.md` | Dev server ports, headless browsers and worktrees: what to start, stop and clean up |
 | `domain.md`             | Where skills find domain docs                              |
 | `issue-tracker.md`      | Local markdown issue tracker under `.scratch/`             |
 | `triage-labels.md`      | Triage label vocabulary                                    |
