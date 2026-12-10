@@ -46,6 +46,7 @@ Wiring and map of all agent docs: [docs/agents/README.md](docs/agents/README.md)
 - Style with Tailwind utilities only. No styled-components, no `tailwind.config.js`, no inline `style` for sizes.
 - Write sizes in `rem` as design pixels (see Gotchas). New tokens go in `@theme` in `src/index.css`.
 - Build class names from complete static strings; never assemble them from props.
+- Write no comments in `src` TS and TSX. Make the code self-explanatory; see [code-style.md](docs/agents/rules/code-style.md).
 - Do not add a dependency, a data-fetching layer or a router without asking. None exists yet.
 - Do not edit the `overrides` in `pnpm-workspace.yaml`: they are security pins.
 
@@ -66,6 +67,7 @@ Wiring and map of all agent docs: [docs/agents/README.md](docs/agents/README.md)
 | Import order, hooks rules, formatting, class order      | ESLint, Prettier                  |
 | Canonical Tailwind class names (`z-2`, `size-8`)        | ESLint `better-tailwindcss`       |
 | Own/ancestor barrel imports, `@app/*` deep imports      | ESLint `no-restricted-imports`    |
+| No comments in `src` TS and TSX                         | ESLint `local/no-comments`        |
 | Unused files, exports and dependencies                  | Knip                              |
 | Folder layout, barrel wiring, styling conventions, a11y | Review only: no tool checks these |
 

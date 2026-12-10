@@ -15,7 +15,7 @@ paths:
 - Import groups are `react`, then packages, then `@` aliases. The sorter fixes this; run `pnpm lint`.
 - Do not disable a lint rule to get past an error; fix the cause or ask.
 - Prefer named exports. A component file exports components only (`react-refresh/only-export-components`).
-- Comments are not regulated. Write one when the reason is not visible in the code.
+- Do not write comments in `src` TypeScript and TSX: no `//`, `/* */` or JSDoc, and do not leave commented-out code. ESLint `local/no-comments` fails on them. Make the code say it through names and structure; put the reason for a change in the commit message. Tooling directives are allowed: `eslint-*`, `@ts-*`, `prettier-ignore` and `/// <reference>`. They do not excuse disabling a rule to get past an error. The rule does not cover CSS or `scripts/`.
 - Warnings do not block commits. Mention any you leave behind.
 
 Exact settings are in `eslint.config.js`, `.prettierrc` and `tsconfig.json`. Change a convention and its configuration together.

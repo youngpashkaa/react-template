@@ -44,6 +44,34 @@ const domainImportRules = Object.entries(domainAliases).map(([dir, alias]) => ({
   },
 }))
 
+const directiveComment = /^(\s*(eslint-|@ts-|prettier-ignore)|\/\s*<reference)/
+
+const localPlugin = {
+  rules: {
+    'no-comments': {
+      meta: {
+        type: 'suggestion',
+        schema: [],
+        messages: {
+          noComments:
+            'Remove the comment: name things so the code reads on its own. Put the reason in the commit message.',
+        },
+      },
+      create(context) {
+        return {
+          Program() {
+            for (const comment of context.sourceCode.getAllComments()) {
+              if (!directiveComment.test(comment.value)) {
+                context.report({ loc: comment.loc, messageId: 'noComments' })
+              }
+            }
+          },
+        }
+      },
+    },
+  },
+}
+
 export default [
   {
     ignores: ['dist/**', 'node_modules/**'],
@@ -95,6 +123,11 @@ export default [
     },
   },
   ...domainImportRules,
+  {
+    files: sourceFiles,
+    plugins: { local: localPlugin },
+    rules: { 'local/no-comments': 'error' },
+  },
   {
     files: sourceFiles,
     plugins: { 'better-tailwindcss': eslintPluginBetterTailwindcss },
