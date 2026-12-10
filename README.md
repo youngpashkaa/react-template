@@ -52,7 +52,8 @@ pnpm dev        # https://localhost:5173 (self-signed cert)
 | `pnpm preview`    | Serve the production build locally          |
 | `pnpm lint`       | Run ESLint with `--fix`                     |
 | `pnpm lint:check` | Run ESLint without fixing (CI/verify)       |
-| `pnpm prettier`   | Format `src` with Prettier                  |
+| `pnpm check`      | Typecheck, lint, knip: before a PR          |
+| `pnpm audit`      | Check dependencies for known advisories     |
 
 > [!NOTE]
 > There is no test runner configured. A husky pre-commit hook runs ESLint + Prettier on

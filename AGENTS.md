@@ -11,16 +11,18 @@ pnpm dev             # Vite dev server over HTTPS (self-signed cert), --host
 pnpm build           # tsc && vite build
 pnpm typecheck       # tsc --noEmit
 pnpm lint:check      # ESLint, no fixes
-pnpm prettier:check  # Prettier check on src
 pnpm knip            # unused files, exports, dependencies
+pnpm check           # typecheck, lint:check, knip
+pnpm audit           # known advisories in dependencies (needs network)
 pnpm lint            # ESLint --fix
 pnpm browser:shot <url>  # headless screenshot; see scripts/browser/README.md
 pnpm browser:cleanup     # end leftover headless browsers
-pnpm prettier        # Prettier --write on src
 ```
 
-Before finishing a code change: `pnpm typecheck && pnpm lint:check && pnpm prettier:check`.
+Before finishing a code change: `pnpm typecheck && pnpm lint:check`.
 Run `pnpm knip` after adding or removing files, exports or dependencies.
+Before opening a PR or pushing: `pnpm check`. Not needed for every commit.
+After adding, removing or updating a dependency: `pnpm audit`. It must report no vulnerabilities.
 There is no test framework. Husky runs `lint-staged` on commit; lint errors block the commit.
 Commit messages use Conventional Commits (`feat(...)`, `fix(...)`, `chore(deps): ...`).
 
