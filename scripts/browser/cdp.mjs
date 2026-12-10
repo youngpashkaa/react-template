@@ -1,44 +1,8 @@
-import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { writeFileSync } from 'node:fs'
 
-import { cleanup, PROFILE_PREFIX } from './cleanup.mjs'
+import { startBrowser } from './session.mjs'
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-// Every browser this process started and has not closed, with its profile. A script that throws, times out or is interrupted before `close()`
-// would leave a headless browser (and its GPU process) running for good, and they add up: kill them when the process ends.
-const live = new Map()
-process.on('exit', () =>
-  live.forEach((profile, browser) => {
-    browser.kill()
-    // The browser may still be writing as it dies: a profile left behind is cleaned by hand (`pnpm browser:cleanup`, docs/agents/rules/local-processes.md).
-    try {
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
-    } catch {
-      // Left for the cleanup command.
-    }
-  })
-)
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(130))
-
-const CANDIDATES = [
-  process.env.BROWSER_PATH,
-  '/Applications/Helium.app/Contents/MacOS/Helium',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-]
-
-/** A Chromium-based browser on this machine: `BROWSER_PATH` first, then the usual places. */
-const findBrowser = () => {
-  const found = CANDIDATES.find((path) => path && existsSync(path))
-  if (!found) throw new Error('No Chromium-based browser found. Set BROWSER_PATH to its executable.')
-  return found
-}
 
 // Software rendering (SwiftShader) works anywhere but runs at about 4 frames per second: enough for layout, wrong for
 // timing. `gpu` asks for the real graphics stack (Metal on a Mac): use it for frame rates and for anything that animates.
@@ -61,35 +25,9 @@ export const launch = async ({
   waitFor,
   settle = 3000,
 }) => {
-  // A script killed without a chance to clean up leaves its browser behind: the next run ends it.
-  cleanup({ orphansOnly: true })
-  const profile = mkdtempSync(join(tmpdir(), `${PROFILE_PREFIX}${process.pid}-`))
-  const browser = spawn(
-    findBrowser(),
-    [
-      '--headless=new',
-      '--remote-debugging-port=0',
-      '--ignore-certificate-errors',
-      `--window-size=${width},${height}`,
-      `--user-data-dir=${profile}`,
-      ...(gpu ? HARDWARE : SOFTWARE),
-      ...args,
-      'about:blank',
-    ],
-    { stdio: 'ignore' }
-  )
-  live.set(browser, profile)
-  browser.once('exit', () => live.delete(browser))
-  let port
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100)
-    if (existsSync(join(profile, 'DevToolsActivePort')))
-      port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]
-  }
-  if (!port) {
-    browser.kill()
-    throw new Error('The browser did not open a debugging port.')
-  }
+  const { port, close: closeBrowser } = await startBrowser({
+    args: ['--ignore-certificate-errors', `--window-size=${width},${height}`, ...(gpu ? HARDWARE : SOFTWARE), ...args],
+  })
   let target
   for (let i = 0; i < 50 && !target; i++) {
     target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page')
@@ -221,10 +159,7 @@ export const launch = async ({
     /** Closes the browser, waits for it to exit, and removes its temporary profile. */
     close: async () => {
       socket.close()
-      const exited = new Promise((resolve) => browser.once('exit', resolve))
-      browser.kill()
-      await Promise.race([exited, sleep(3000)])
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+      await closeBrowser()
     },
   }
 
