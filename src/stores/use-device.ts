@@ -1,4 +1,3 @@
-import debounce from 'lodash/debounce'
 import { create } from 'zustand'
 
 interface DeviceStore {
@@ -13,14 +12,10 @@ const readDesktopBreakpoint = () => {
   return value
 }
 
-const checkIsMobile = () => !window.matchMedia(`(min-width: ${readDesktopBreakpoint()})`).matches
-
 export const useDeviceStore = create<DeviceStore>((set) => {
-  const handleWindowResize = debounce(() => {
-    set({ isMobile: checkIsMobile() })
-  }, 200)
+  const desktop = window.matchMedia(`(min-width: ${readDesktopBreakpoint()})`)
 
-  window.addEventListener('resize', handleWindowResize)
+  desktop.addEventListener('change', (event) => set({ isMobile: !event.matches }))
 
-  return { isMobile: checkIsMobile() }
+  return { isMobile: !desktop.matches }
 })
